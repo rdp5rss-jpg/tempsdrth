@@ -26,7 +26,7 @@ const INITIAL_FORM_DATA: DemoFormData = {
   profileName: '',
   dateOfBirth: '',
   points: '',
-  verificationCode: '',
+  expectedSalary: '',
 };
 
 const stepVariants = {
@@ -64,7 +64,8 @@ export default function App() {
       field === 'magaa' ||
       field === 'profileName' ||
       field === 'dateOfBirth' ||
-      field === 'points'
+      field === 'points' ||
+      field === 'expectedSalary'
     ) {
       const savedDraftId = saveDemoDraft(draftIdRef.current, nextData);
       if (savedDraftId) {
@@ -140,16 +141,6 @@ export default function App() {
     setStep(target);
   }
 
-  function handleReset() {
-    setErrors({});
-    setDirection(-1);
-    draftIdRef.current = null;
-    formDataRef.current = INITIAL_FORM_DATA;
-    setSubmissionId(null);
-    setFormData(INITIAL_FORM_DATA);
-    setStep(1);
-  }
-
   return (
     <div className="min-h-screen flex flex-col justify-between px-3.5 py-5 sm:px-6 sm:py-10">
       <main className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center">
@@ -219,7 +210,6 @@ export default function App() {
                       {step === 'completed' && (
                         <StepCompleted
                           config={config}
-                          onReset={handleReset}
                           submissionId={submissionId}
                         />
                       )}

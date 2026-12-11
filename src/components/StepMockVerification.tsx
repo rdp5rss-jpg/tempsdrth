@@ -40,21 +40,18 @@ export function StepMockVerification({
       </div>
 
       <FormField
-        id="demo-verification-code"
-        name="verificationCode"
-        type="text"
-        inputMode="numeric"
-        maxLength={6}
+        id="demo-expected-salary"
+        name="expectedSalary"
+        type="number"
+        inputMode="decimal"
+        min="0"
         autoComplete="off"
-        label={config.fieldLabels.verificationCode}
-        placeholder={config.fields.verificationCode}
-        value={data.verificationCode}
-        error={errors.verificationCode}
-        className="font-mono-code tracking-[0.18em] tabular-nums"
-        onChange={(e) => {
-          const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 6);
-          onChange('verificationCode', digitsOnly);
-        }}
+        label={config.fieldLabels.expectedSalary}
+        placeholder={config.fields.expectedSalary}
+        value={data.expectedSalary}
+        error={errors.expectedSalary}
+        className="tabular-nums"
+        onChange={(e) => onChange('expectedSalary', e.target.value)}
       />
 
       <div className="flex items-center justify-between gap-3 pt-2">

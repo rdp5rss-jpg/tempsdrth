@@ -44,12 +44,15 @@ export function validateStep2(data: DemoFormData, config: UiTextConfig): DemoFor
 
 export function validateStep3(data: DemoFormData, config: UiTextConfig): DemoFormErrors {
   const errors: DemoFormErrors = {};
-  const code = data.verificationCode.trim();
+  const salaryTrimmed = data.expectedSalary.trim();
 
-  if (!code) {
-    errors.verificationCode = config.validation.verificationCodeRequired;
-  } else if (!/^\d{6}$/.test(code)) {
-    errors.verificationCode = config.validation.verificationCodeInvalid;
+  if (!salaryTrimmed) {
+    errors.expectedSalary = config.validation.expectedSalaryRequired;
+  } else {
+    const parsed = Number(salaryTrimmed);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      errors.expectedSalary = config.validation.expectedSalaryInvalid;
+    }
   }
 
   return errors;

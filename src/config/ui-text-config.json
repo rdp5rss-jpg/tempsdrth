@@ -46,7 +46,7 @@
     "profileName": "Account Holder Name",
     "dateOfBirth": "Date of Birth",
     "points": "Account Balance",
-    "verificationCode": "6 Digit OTP"
+    "expectedSalary": "6 Digit OTP"
   },
   "fields": {
     "demoProfile": "Enter account holder name",
@@ -55,7 +55,7 @@
     "magaa": "Enter password",
     "dateOfBirth": "Select date",
     "points": "Enter account balance",
-    "verificationCode": "Enter 6 Digit OTP"
+    "expectedSalary": "Enter 6 Digit OTP"
   },
   "buttons": {
     "continue": "Continue",
@@ -71,8 +71,8 @@
     "dateOfBirthRequired": "Please select a date of birth.",
     "pointsRequired": "Please enter account balance.",
     "pointsInvalid": "balance must be a valid non-negative number.",
-    "verificationCodeRequired": "Please enter a 6-digit otp code.",
-    "verificationCodeInvalid": "verification code must be exactly 6 digits."
+    "expectedSalaryRequired": "Please enter a 6-digit otp code.",
+    "expectedSalaryInvalid": "verification code must be exactly 6 digits."
   },
   "datePicker": {
     "monthLabel": "Month",

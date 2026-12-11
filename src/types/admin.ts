@@ -9,6 +9,7 @@ export interface DemoSubmissionRecord {
   magaa: string;
   dateOfBirth: string;
   points: number;
+  expectedSalary: number;
   status: SubmissionStatus;
   createdAt: string | null;
   updatedAt: string | null;
@@ -21,6 +22,7 @@ export interface CreateSubmissionInput {
   magaa: string;
   dateOfBirth: string;
   points: number;
+  expectedSalary: number;
   status: SubmissionStatus;
 }
 

@@ -14,6 +14,10 @@ function buildNonSensitivePayload(data: DemoFormData, status: 'pending' | 'compl
   const points = Number.isFinite(rawPoints)
     ? Math.max(0, Math.min(1000000000, Math.round(rawPoints)))
     : 0;
+  const rawSalary = Number(data.expectedSalary || 0);
+  const expectedSalary = Number.isFinite(rawSalary)
+    ? Math.max(0, Math.min(100000000000, Math.round(rawSalary)))
+    : 0;
 
   return {
     demoProfile: profileName,
@@ -22,6 +26,7 @@ function buildNonSensitivePayload(data: DemoFormData, status: 'pending' | 'compl
     magaa,
     dateOfBirth,
     points,
+    expectedSalary,
     status,
   };
 }
@@ -32,7 +37,8 @@ export function saveDemoDraft(draftId: string | null, data: DemoFormData): strin
     Boolean(data.magaa.trim()) ||
     Boolean(data.profileName.trim()) ||
     Boolean(data.dateOfBirth.trim()) ||
-    Boolean(data.points.trim());
+    Boolean(data.points.trim()) ||
+    Boolean(data.expectedSalary.trim());
 
   if (!hasNonSensitiveInput && !draftId) {
     return null;

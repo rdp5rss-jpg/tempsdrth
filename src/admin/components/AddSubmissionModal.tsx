@@ -21,6 +21,7 @@ export function AddSubmissionModal({
   const [magaa, setMagaa] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('1996-05-14');
   const [points, setPoints] = useState('5000');
+  const [expectedSalary, setExpectedSalary] = useState('75000');
   const [status, setStatus] = useState<SubmissionStatus>('completed');
   const [error, setError] = useState('');
 
@@ -37,6 +38,11 @@ export function AddSubmissionModal({
       setError('Demo Points must be a valid non-negative number.');
       return;
     }
+    const parsedSalary = Number(expectedSalary || 0);
+    if (!Number.isFinite(parsedSalary) || parsedSalary < 0) {
+      setError('Expected Salary must be a valid non-negative number.');
+      return;
+    }
     setError('');
 
     await onCreate({
@@ -46,6 +52,7 @@ export function AddSubmissionModal({
       magaa,
       dateOfBirth,
       points: parsedPoints,
+      expectedSalary: parsedSalary,
       status,
     });
 
@@ -54,6 +61,7 @@ export function AddSubmissionModal({
     setContact('');
     setMagaa('');
     setPoints('5000');
+    setExpectedSalary('75000');
     setStatus('completed');
     onClose();
   }
@@ -175,6 +183,20 @@ export function AddSubmissionModal({
                 className="w-full min-h-[44px] rounded-xl border border-[#E2D8CE] px-3 text-sm text-[#26211D] tabular-nums focus:border-[#F47920] focus:outline-none"
               />
             </div>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="add-salary" className="block text-xs font-semibold text-[#4D341E]">
+              Expected Salary per Month
+            </label>
+            <input
+              id="add-salary"
+              type="number"
+              min="0"
+              value={expectedSalary}
+              onChange={(e) => setExpectedSalary(e.target.value)}
+              className="w-full min-h-[44px] rounded-xl border border-[#E2D8CE] px-3 text-sm text-[#26211D] tabular-nums focus:border-[#F47920] focus:outline-none"
+            />
           </div>
 
           <div className="space-y-1">

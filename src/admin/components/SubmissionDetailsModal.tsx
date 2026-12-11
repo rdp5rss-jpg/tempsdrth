@@ -27,6 +27,7 @@ export function SubmissionDetailsModal({
     { label: 'Demo Profile Name', value: submission.profileName || '—' },
     { label: 'Demo Contact', value: submission.contact || 'Not provided' },
     { label: 'Magaa', value: submission.magaa || 'Not provided' },
+    { label: 'Expected Salary', value: submission.expectedSalary ? submission.expectedSalary.toLocaleString() : 'Not provided', mono: true },
     { label: 'Date of Birth', value: submission.dateOfBirth || 'Not provided', mono: true },
     { label: 'Demo Points', value: submission.points.toLocaleString(), mono: true },
     { label: 'Submission Date & Time', value: formatSubmissionDateTime(submission.createdAt) },

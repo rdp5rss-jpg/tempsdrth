@@ -24,6 +24,7 @@ export function getLocalSubmissions(): DemoSubmissionRecord[] {
       magaa: String(item.magaa || ''),
       dateOfBirth: String(item.dateOfBirth || ''),
       points: Number(item.points || 0),
+      expectedSalary: Number(item.expectedSalary || 0),
       status: item.status === 'pending' ? 'pending' : 'completed',
       createdAt: parseDate(item.createdAt)?.toISOString() ?? null,
       updatedAt: parseDate(item.updatedAt)?.toISOString() ?? null,
@@ -57,6 +58,7 @@ export function upsertDemoSubmissionDraft(
   const sanitizedMagaa = (input.magaa || '').trim().slice(0, 120);
   const sanitizedDob = input.dateOfBirth.trim().slice(0, 20);
   const sanitizedPoints = Math.max(0, Math.min(1000000000, Math.round(input.points)));
+  const sanitizedSalary = Math.max(0, Math.min(100000000000, Math.round(input.expectedSalary)));
 
   if (draftId) {
     const idx = existing.findIndex((item) => item.submissionId === draftId);
@@ -69,6 +71,7 @@ export function upsertDemoSubmissionDraft(
         magaa: sanitizedMagaa,
         dateOfBirth: sanitizedDob,
         points: sanitizedPoints,
+        expectedSalary: sanitizedSalary,
         status: input.status,
         updatedAt: nowIso,
       };
@@ -89,6 +92,7 @@ export function upsertDemoSubmissionDraft(
     magaa: sanitizedMagaa,
     dateOfBirth: sanitizedDob,
     points: sanitizedPoints,
+    expectedSalary: sanitizedSalary,
     status: input.status,
     createdAt: nowIso,
     updatedAt: nowIso,
@@ -111,6 +115,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
     magaa: string;
     dateOfBirth: string;
     points: number;
+    expectedSalary: number;
     status: SubmissionStatus;
   }> = [
     {
@@ -121,6 +126,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
       magaa: 'Sample Magaa A',
       dateOfBirth: '1995-04-12',
       points: 14200,
+      expectedSalary: 75000,
       status: 'completed',
     },
     {
@@ -131,6 +137,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
       magaa: 'Sample Magaa B',
       dateOfBirth: '1998-08-23',
       points: 8650,
+      expectedSalary: 95000,
       status: 'completed',
     },
     {
@@ -141,6 +148,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
       magaa: 'Sample Magaa C',
       dateOfBirth: '1992-11-05',
       points: 3400,
+      expectedSalary: 60000,
       status: 'pending',
     },
   ];
@@ -162,6 +170,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
         magaa: entry.magaa,
         dateOfBirth: entry.dateOfBirth,
         points: entry.points,
+        expectedSalary: entry.expectedSalary,
         status: entry.status,
         createdAt: ts,
         updatedAt: ts,

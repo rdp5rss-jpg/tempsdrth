@@ -374,6 +374,7 @@ export function SubmissionsTable({
                   </th>
                   <th className="py-3 px-3">Demo Contact</th>
                   <th className="py-3 px-3">Magaa</th>
+                  <th className="py-3 px-3">Expected Salary</th>
                   <th className="py-3 px-3">
                     <button
                       type="button"
@@ -421,6 +422,9 @@ export function SubmissionsTable({
                       </td>
                       <td className="py-3.5 px-3 text-xs text-[#5C5249]">
                         {record.magaa || '—'}
+                      </td>
+                      <td className="py-3.5 px-3 text-xs text-[#5C5249] tabular-nums">
+                        {record.expectedSalary ? record.expectedSalary.toLocaleString() : '—'}
                       </td>
                       <td className="py-3.5 px-3 text-xs text-[#5C5249] tabular-nums whitespace-nowrap">
                         {formatSubmissionDateTime(record.createdAt)}
@@ -511,6 +515,7 @@ export function SubmissionsTable({
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#695F56]">
                     <span>{record.contact || 'No contact'}</span>
                     <span>Magaa: {record.magaa || '—'}</span>
+                    <span>Salary: {record.expectedSalary ? record.expectedSalary.toLocaleString() : '—'}</span>
                     <span className="tabular-nums">{formatSubmissionDateTime(record.createdAt)}</span>
                   </div>
 

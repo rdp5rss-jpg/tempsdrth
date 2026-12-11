@@ -10,7 +10,7 @@ export interface DemoFormData {
   profileName: string;
   dateOfBirth: string;
   points: string;
-  verificationCode: string;
+  expectedSalary: string;
 }
 
 export type DemoFormErrors = Partial<Record<keyof DemoFormData, string>>;

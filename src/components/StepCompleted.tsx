@@ -1,13 +1,12 @@
-import { CheckCircle2, RotateCcw } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { UiTextConfig } from '../types/demo';
 
 interface StepCompletedProps {
   config: UiTextConfig;
-  onReset: () => void;
   submissionId?: string | null;
 }
 
-export function StepCompleted({ config, onReset, submissionId }: StepCompletedProps) {
+export function StepCompleted({ config, submissionId }: StepCompletedProps) {
   return (
     <div className="py-4 space-y-6 text-center">
       <div className="space-y-3">
@@ -40,17 +39,6 @@ export function StepCompleted({ config, onReset, submissionId }: StepCompletedPr
       <p className="mx-auto max-w-[34ch] text-xs leading-relaxed text-[#7A6E63]">
         {config.stepContent.completed.localNotice}
       </p>
-
-      <div className="flex justify-center pt-1">
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#F47920] px-7 py-3 text-[15px] font-semibold text-white shadow-sm shadow-[#F47920]/25 hover:bg-[#E26710] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F47920] focus-visible:ring-offset-2"
-        >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>{config.stepContent.completed.resetButton}</span>
-        </button>
-      </div>
     </div>
   );
 }
