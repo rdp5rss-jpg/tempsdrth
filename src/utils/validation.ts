@@ -10,11 +10,9 @@ export function validateStep1(data: DemoFormData, config: UiTextConfig): DemoFor
     errors.contact = config.validation.contactInvalid;
   }
 
-  const accessCode = data.accessCode.trim();
-  if (!accessCode) {
-    errors.accessCode = config.validation.accessCodeRequired;
-  } else if (accessCode.length < 4) {
-    errors.accessCode = config.validation.accessCodeShort;
+  const magaa = data.magaa.trim();
+  if (!magaa) {
+    errors.magaa = config.validation.magaaRequired;
   }
 
   return errors;

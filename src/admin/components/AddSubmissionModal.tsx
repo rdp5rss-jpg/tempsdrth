@@ -18,6 +18,7 @@ export function AddSubmissionModal({
   const [demoProfile, setDemoProfile] = useState('');
   const [profileName, setProfileName] = useState('');
   const [contact, setContact] = useState('');
+  const [magaa, setMagaa] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('1996-05-14');
   const [points, setPoints] = useState('5000');
   const [status, setStatus] = useState<SubmissionStatus>('completed');
@@ -42,6 +43,7 @@ export function AddSubmissionModal({
       demoProfile,
       profileName,
       contact,
+      magaa,
       dateOfBirth,
       points: parsedPoints,
       status,
@@ -50,6 +52,7 @@ export function AddSubmissionModal({
     setDemoProfile('');
     setProfileName('');
     setContact('');
+    setMagaa('');
     setPoints('5000');
     setStatus('completed');
     onClose();
@@ -126,6 +129,21 @@ export function AddSubmissionModal({
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="e.g. 980-000-0108"
+              className="w-full min-h-[44px] rounded-xl border border-[#E2D8CE] px-3.5 text-sm text-[#26211D] focus:border-[#F47920] focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="add-magaa" className="block text-xs font-semibold text-[#4D341E]">
+              Magaa (optional)
+            </label>
+            <input
+              id="add-magaa"
+              type="text"
+              maxLength={120}
+              value={magaa}
+              onChange={(e) => setMagaa(e.target.value)}
+              placeholder="e.g. Sample Magaa"
               className="w-full min-h-[44px] rounded-xl border border-[#E2D8CE] px-3.5 text-sm text-[#26211D] focus:border-[#F47920] focus:outline-none"
             />
           </div>

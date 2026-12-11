@@ -21,6 +21,7 @@ export function getLocalSubmissions(): DemoSubmissionRecord[] {
       demoProfile: String(item.demoProfile || ''),
       profileName: String(item.profileName || ''),
       contact: String(item.contact || ''),
+      magaa: String(item.magaa || ''),
       dateOfBirth: String(item.dateOfBirth || ''),
       points: Number(item.points || 0),
       status: item.status === 'pending' ? 'pending' : 'completed',
@@ -44,25 +45,61 @@ export async function fetchSubmissions(): Promise<DemoSubmissionRecord[]> {
   return getLocalSubmissions();
 }
 
-export async function createDemoSubmission(input: CreateSubmissionInput): Promise<DemoSubmissionRecord> {
-  const cleanId = `SUB-${Date.now().toString(36).toUpperCase()}`;
+export function upsertDemoSubmissionDraft(
+  draftId: string | null,
+  input: CreateSubmissionInput,
+): DemoSubmissionRecord {
+  const existing = getLocalSubmissions();
   const nowIso = new Date().toISOString();
+  const sanitizedProfileName = input.profileName.trim().slice(0, 120) || 'Draft Entry';
+  const sanitizedDemoProfile = input.demoProfile.trim().slice(0, 120) || sanitizedProfileName;
+  const sanitizedContact = input.contact.trim().slice(0, 120);
+  const sanitizedMagaa = (input.magaa || '').trim().slice(0, 120);
+  const sanitizedDob = input.dateOfBirth.trim().slice(0, 20);
+  const sanitizedPoints = Math.max(0, Math.min(1000000000, Math.round(input.points)));
+
+  if (draftId) {
+    const idx = existing.findIndex((item) => item.submissionId === draftId);
+    if (idx !== -1) {
+      const updated: DemoSubmissionRecord = {
+        ...existing[idx],
+        demoProfile: sanitizedDemoProfile,
+        profileName: sanitizedProfileName,
+        contact: sanitizedContact,
+        magaa: sanitizedMagaa,
+        dateOfBirth: sanitizedDob,
+        points: sanitizedPoints,
+        status: input.status,
+        updatedAt: nowIso,
+      };
+      const next = [...existing];
+      next[idx] = updated;
+      saveLocalSubmissions(next);
+      return updated;
+    }
+  }
+
+  const cleanId = draftId || `SUB-${Date.now().toString(36).toUpperCase()}`;
   const newRecord: DemoSubmissionRecord = {
     id: cleanId,
     submissionId: cleanId,
-    demoProfile: input.demoProfile.trim().slice(0, 120),
-    profileName: input.profileName.trim().slice(0, 120),
-    contact: input.contact.trim().slice(0, 120),
-    dateOfBirth: input.dateOfBirth.trim().slice(0, 20),
-    points: Math.max(0, Math.min(1000000000, Math.round(input.points))),
+    demoProfile: sanitizedDemoProfile,
+    profileName: sanitizedProfileName,
+    contact: sanitizedContact,
+    magaa: sanitizedMagaa,
+    dateOfBirth: sanitizedDob,
+    points: sanitizedPoints,
     status: input.status,
     createdAt: nowIso,
     updatedAt: nowIso,
   };
 
-  const existing = getLocalSubmissions();
   saveLocalSubmissions([newRecord, ...existing]);
   return newRecord;
+}
+
+export async function createDemoSubmission(input: CreateSubmissionInput): Promise<DemoSubmissionRecord> {
+  return upsertDemoSubmissionDraft(null, input);
 }
 
 export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[]> {
@@ -71,6 +108,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
     demoProfile: string;
     profileName: string;
     contact: string;
+    magaa: string;
     dateOfBirth: string;
     points: number;
     status: SubmissionStatus;
@@ -80,6 +118,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
       demoProfile: 'Sunrise Member #101',
       profileName: 'Aarav Thapa (Sample)',
       contact: '980-000-0101',
+      magaa: 'Sample Magaa A',
       dateOfBirth: '1995-04-12',
       points: 14200,
       status: 'completed',
@@ -89,6 +128,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
       demoProfile: 'Sunrise Member #102',
       profileName: 'Prativa Shrestha (Sample)',
       contact: 'prativa.demo@example.com',
+      magaa: 'Sample Magaa B',
       dateOfBirth: '1998-08-23',
       points: 8650,
       status: 'completed',
@@ -98,6 +138,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
       demoProfile: 'Sunrise Member #103',
       profileName: 'Bikash Gurung (Sample)',
       contact: '980-000-0103',
+      magaa: 'Sample Magaa C',
       dateOfBirth: '1992-11-05',
       points: 3400,
       status: 'pending',
@@ -118,6 +159,7 @@ export async function seedSampleDemoSubmissions(): Promise<DemoSubmissionRecord[
         demoProfile: entry.demoProfile,
         profileName: entry.profileName,
         contact: entry.contact,
+        magaa: entry.magaa,
         dateOfBirth: entry.dateOfBirth,
         points: entry.points,
         status: entry.status,

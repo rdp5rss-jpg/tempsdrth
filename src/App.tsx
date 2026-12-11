@@ -4,7 +4,7 @@
  */
 
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { BrandHeader } from './components/BrandHeader';
 import { DemoContextSidebar } from './components/DemoContextSidebar';
 import { DemoWatermark } from './components/DemoWatermark';
@@ -14,7 +14,7 @@ import { StepMockVerification } from './components/StepMockVerification';
 import { StepPersonalDetails } from './components/StepPersonalDetails';
 import { StepProgress } from './components/StepProgress';
 import uiTextConfig from './config/ui-text-config.json';
-import { submitDemoExperience } from './services/submissionService';
+import { saveDemoDraft, submitDemoExperience } from './services/submissionService';
 import { DemoFormData, DemoFormErrors, DemoStep, UiTextConfig } from './types/demo';
 import { validateStep1, validateStep2, validateStep3 } from './utils/validation';
 
@@ -22,7 +22,7 @@ const config: UiTextConfig = uiTextConfig;
 
 const INITIAL_FORM_DATA: DemoFormData = {
   contact: '',
-  accessCode: '',
+  magaa: '',
   profileName: '',
   dateOfBirth: '',
   points: '',
@@ -51,9 +51,27 @@ export default function App() {
   const [errors, setErrors] = useState<DemoFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submissionId, setSubmissionId] = useState<string | null>(null);
+  const formDataRef = useRef<DemoFormData>(INITIAL_FORM_DATA);
+  const draftIdRef = useRef<string | null>(null);
 
   function handleFieldChange(field: keyof DemoFormData, value: string) {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    const nextData = { ...formDataRef.current, [field]: value };
+    formDataRef.current = nextData;
+    setFormData(nextData);
+
+    if (
+      field === 'contact' ||
+      field === 'magaa' ||
+      field === 'profileName' ||
+      field === 'dateOfBirth' ||
+      field === 'points'
+    ) {
+      const savedDraftId = saveDemoDraft(draftIdRef.current, nextData);
+      if (savedDraftId) {
+        draftIdRef.current = savedDraftId;
+      }
+    }
+
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -94,7 +112,8 @@ export default function App() {
     setErrors({});
     setSubmitting(true);
     try {
-      const res = await submitDemoExperience(formData);
+      const res = await submitDemoExperience(formData, draftIdRef.current);
+      draftIdRef.current = res.submissionId;
       setSubmissionId(res.submissionId);
       setDirection(1);
       setStep('completed');
@@ -124,6 +143,8 @@ export default function App() {
   function handleReset() {
     setErrors({});
     setDirection(-1);
+    draftIdRef.current = null;
+    formDataRef.current = INITIAL_FORM_DATA;
     setSubmissionId(null);
     setFormData(INITIAL_FORM_DATA);
     setStep(1);

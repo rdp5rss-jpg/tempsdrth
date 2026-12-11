@@ -40,9 +40,9 @@
     }
   },
   "fieldLabels": {
-    "demoProfile": "name",
+    "demoProfile": "Name",
     "contact": "Mobile Number",
-    "accessCode": "Password",
+    "magaa": "Password",
     "profileName": "Account Holder Name",
     "dateOfBirth": "Date of Birth",
     "points": "Account Balance",
@@ -52,7 +52,7 @@
     "demoProfile": "Enter account holder name",
     "profileName": "Enter account holder name",
     "contact": "Enter Mobile number",
-    "accessCode": "Enter password",
+    "magaa": "Enter password",
     "dateOfBirth": "Select date",
     "points": "Enter account balance",
     "verificationCode": "Enter 6 Digit OTP"
@@ -60,20 +60,19 @@
   "buttons": {
     "continue": "Continue",
     "back": "Back",
-    "submit": "Complete"
+    "submit": "Complete Demo"
   },
   "validation": {
     "demoProfileRequired": "Please enter a profile name or identifier.",
     "contactRequired": "Please enter a fictional contact.",
-    "contactInvalid": "Demo contact must be at least 5 characters.",
-    "accessCodeRequired": "Please enter a otp.",
-    "accessCodeShort": "Demo access code must be at least 6 characters.",
+    "contactInvalid": "contact must be at least 5 characters.",
+    "magaaRequired": "Please enter password",
     "profileNameRequired": "Please enter a profile name.",
     "dateOfBirthRequired": "Please select a date of birth.",
-    "pointsRequired": "Please enter sample points.",
+    "pointsRequired": "Please enter account balance.",
     "pointsInvalid": "balance must be a valid non-negative number.",
-    "verificationCodeRequired": "Please enter a 6-digit verification code.",
-    "verificationCodeInvalid": "Verification code must be exactly 6 digits."
+    "verificationCodeRequired": "Please enter a 6-digit otp code.",
+    "verificationCodeInvalid": "verification code must be exactly 6 digits."
   },
   "datePicker": {
     "monthLabel": "Month",
@@ -106,10 +105,10 @@
       "Client-side validation and interactive demo date picker",
       "100% configurable copy in src/config/ui-text-config.json"
     ],
-    "safetyTitle": "Fictional Demo Notice",
-    "safetyBody": "This is strictly an illustrative UI demo. Do not enter real bank details, passwords, government IDs, or real OTPs."
+    "safetyTitle": "Fictional Notice",
+    "safetyBody": ""
   },
   "footer": {
-    "disclaimer": "Laxmi Sunrise . Fictional Interactive Demonstration"
+    "disclaimer": "Laxmi Sunrise · Fictional Interactive Demonstration"
   }
 }

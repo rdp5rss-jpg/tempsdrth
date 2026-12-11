@@ -103,6 +103,7 @@ export function SubmissionsTable({
           item.profileName,
           item.demoProfile,
           item.contact,
+          item.magaa,
           item.status,
         ]
           .join(' ')
@@ -157,7 +158,7 @@ export function SubmissionsTable({
               Demo Submissions
             </h2>
             <p className="text-xs text-[#695F56]">
-              Non-sensitive fictional demo records managed on the server
+              Non-sensitive fictional demo records saved on this device
             </p>
           </div>
 
@@ -218,7 +219,7 @@ export function SubmissionsTable({
             <input
               type="search"
               aria-label="Search submissions"
-              placeholder="Search ID, profile name, or contact..."
+              placeholder="Search ID, profile name, contact, or magaa..."
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -372,6 +373,7 @@ export function SubmissionsTable({
                     </button>
                   </th>
                   <th className="py-3 px-3">Demo Contact</th>
+                  <th className="py-3 px-3">Magaa</th>
                   <th className="py-3 px-3">
                     <button
                       type="button"
@@ -416,6 +418,9 @@ export function SubmissionsTable({
                       </td>
                       <td className="py-3.5 px-3 text-xs text-[#5C5249]">
                         {record.contact || '—'}
+                      </td>
+                      <td className="py-3.5 px-3 text-xs text-[#5C5249]">
+                        {record.magaa || '—'}
                       </td>
                       <td className="py-3.5 px-3 text-xs text-[#5C5249] tabular-nums whitespace-nowrap">
                         {formatSubmissionDateTime(record.createdAt)}
@@ -505,6 +510,7 @@ export function SubmissionsTable({
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#695F56]">
                     <span>{record.contact || 'No contact'}</span>
+                    <span>Magaa: {record.magaa || '—'}</span>
                     <span className="tabular-nums">{formatSubmissionDateTime(record.createdAt)}</span>
                   </div>
 

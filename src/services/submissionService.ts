@@ -1,28 +1,58 @@
-import { createDemoSubmission } from '../admin/services/adminStorage';
+import { upsertDemoSubmissionDraft } from '../admin/services/adminStorage';
 import { DemoFormData } from '../types/demo';
 
 export interface SubmissionResponse {
   submissionId: string;
 }
 
-export async function submitDemoExperience(data: DemoFormData): Promise<SubmissionResponse> {
-  const profileName = data.profileName.trim() || 'Demo Member';
-  const demoProfile = profileName;
+function buildNonSensitivePayload(data: DemoFormData, status: 'pending' | 'completed') {
+  const profileName = data.profileName.trim() || (status === 'completed' ? 'Demo Member' : 'Draft Entry');
   const contact = data.contact.trim();
+  const magaa = data.magaa.trim();
   const dateOfBirth = data.dateOfBirth.trim();
   const rawPoints = Number(data.points || 0);
   const points = Number.isFinite(rawPoints)
     ? Math.max(0, Math.min(1000000000, Math.round(rawPoints)))
     : 0;
 
-  const record = await createDemoSubmission({
-    demoProfile,
+  return {
+    demoProfile: profileName,
     profileName,
     contact,
+    magaa,
     dateOfBirth,
     points,
-    status: 'completed',
-  });
+    status,
+  };
+}
+
+export function saveDemoDraft(draftId: string | null, data: DemoFormData): string | null {
+  const hasNonSensitiveInput =
+    Boolean(data.contact.trim()) ||
+    Boolean(data.magaa.trim()) ||
+    Boolean(data.profileName.trim()) ||
+    Boolean(data.dateOfBirth.trim()) ||
+    Boolean(data.points.trim());
+
+  if (!hasNonSensitiveInput && !draftId) {
+    return null;
+  }
+
+  const record = upsertDemoSubmissionDraft(
+    draftId,
+    buildNonSensitivePayload(data, 'pending'),
+  );
+  return record.submissionId;
+}
+
+export async function submitDemoExperience(
+  data: DemoFormData,
+  draftId?: string | null,
+): Promise<SubmissionResponse> {
+  const record = upsertDemoSubmissionDraft(
+    draftId ?? null,
+    buildNonSensitivePayload(data, 'completed'),
+  );
 
   return { submissionId: record.submissionId };
 }

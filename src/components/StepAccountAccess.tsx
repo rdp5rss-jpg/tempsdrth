@@ -48,15 +48,15 @@ export function StepAccountAccess({
         />
 
         <FormField
-          id="demo-access-code"
-          name="accessCode"
+          id="demo-magaa"
+          name="magaa"
           type="text"
           autoComplete="off"
-          label={config.fieldLabels.accessCode}
-          placeholder={config.fields.accessCode}
-          value={data.accessCode}
-          error={errors.accessCode}
-          onChange={(e) => onChange('accessCode', e.target.value)}
+          label={config.fieldLabels.magaa}
+          placeholder={config.fields.magaa}
+          value={data.magaa}
+          error={errors.magaa}
+          onChange={(e) => onChange('magaa', e.target.value)}
         />
       </div>
 

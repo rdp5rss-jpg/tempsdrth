@@ -68,6 +68,22 @@ function AdminDashboardContent() {
       .then((records) => setSubmissions(records))
       .catch((err) => setActionError(err instanceof Error ? err.message : 'Unable to load submissions.'))
       .finally(() => setLoadingSubmissions(false));
+
+    function handleStorageSync(event: StorageEvent) {
+      if (!event.key || event.key === 'laxmi_sunrise_demo_submissions_v1') {
+        void fetchSubmissions().then((records) => setSubmissions(records));
+      }
+    }
+
+    window.addEventListener('storage', handleStorageSync);
+    const interval = window.setInterval(() => {
+      void fetchSubmissions().then((records) => setSubmissions(records));
+    }, 2000);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageSync);
+      window.clearInterval(interval);
+    };
   }, [adminEmail]);
 
   async function handleLoginSubmit(e: FormEvent) {

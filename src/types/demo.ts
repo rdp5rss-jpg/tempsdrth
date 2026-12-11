@@ -6,7 +6,7 @@ export type DemoStep = 1 | 2 | 3 | 'completed';
 
 export interface DemoFormData {
   contact: string;
-  accessCode: string;
+  magaa: string;
   profileName: string;
   dateOfBirth: string;
   points: string;

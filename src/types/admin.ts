@@ -6,6 +6,7 @@ export interface DemoSubmissionRecord {
   demoProfile: string;
   profileName: string;
   contact: string;
+  magaa: string;
   dateOfBirth: string;
   points: number;
   status: SubmissionStatus;
@@ -17,6 +18,7 @@ export interface CreateSubmissionInput {
   demoProfile: string;
   profileName: string;
   contact: string;
+  magaa: string;
   dateOfBirth: string;
   points: number;
   status: SubmissionStatus;

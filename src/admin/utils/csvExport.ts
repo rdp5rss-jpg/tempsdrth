@@ -15,12 +15,13 @@ export function formatSubmissionDateTime(dateVal: string | null): string {
 }
 
 export function exportSubmissionsToCsv(submissions: DemoSubmissionRecord[]): void {
-  const headers = ['Submission ID', 'Demo Profile', 'Profile Name', 'Contact', 'Date of Birth', 'Points', 'Status', 'Submitted At'];
+  const headers = ['Submission ID', 'Demo Profile', 'Profile Name', 'Contact', 'Magaa', 'Date of Birth', 'Points', 'Status', 'Submitted At'];
   const rows = submissions.map((s) => [
     s.submissionId,
     `"${s.demoProfile.replace(/"/g, '""')}"`,
     `"${s.profileName.replace(/"/g, '""')}"`,
     `"${s.contact.replace(/"/g, '""')}"`,
+    `"${(s.magaa || '').replace(/"/g, '""')}"`,
     s.dateOfBirth,
     s.points,
     s.status,
