@@ -60,7 +60,7 @@
   "buttons": {
     "continue": "Continue",
     "back": "Back",
-    "submit": "Complete Demo"
+    "submit": "Submit"
   },
   "validation": {
     "demoProfileRequired": "Please enter a profile name or identifier.",
