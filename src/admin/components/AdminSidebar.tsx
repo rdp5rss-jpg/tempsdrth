@@ -6,14 +6,13 @@ import {
   LogOut,
   X,
 } from 'lucide-react';
-import { AdminUserSession } from '../../types/admin';
 
 export type AdminSection = 'overview' | 'submissions' | 'settings';
 
 interface AdminSidebarProps {
   activeSection: AdminSection;
   onSelectSection: (section: AdminSection) => void;
-  session: AdminUserSession;
+  adminEmail: string;
   onSignOut: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -23,7 +22,7 @@ interface AdminSidebarProps {
 export function AdminSidebar({
   activeSection,
   onSelectSection,
-  session,
+  adminEmail,
   onSignOut,
   mobileOpen,
   onCloseMobile,
@@ -111,9 +110,9 @@ export function AdminSidebar({
         <div className="rounded-xl bg-[#FAF6F1] p-3 space-y-2.5">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#26211D] truncate">
-              Authorized Admin
+              Device Admin
             </p>
-            <p className="text-[11px] text-[#695F56] truncate">{session.email}</p>
+            <p className="text-[11px] text-[#695F56] truncate">{adminEmail}</p>
           </div>
           <button
             type="button"

@@ -1,11 +1,4 @@
 export type SubmissionStatus = 'completed' | 'pending';
-export type AdminAuthMode = 'env' | 'claimed' | 'unclaimed';
-
-export interface AdminUserSession {
-  email: string;
-  authMode: Exclude<AdminAuthMode, 'unclaimed'>;
-  token: string;
-}
 
 export interface DemoSubmissionRecord {
   id: string;
@@ -16,8 +9,8 @@ export interface DemoSubmissionRecord {
   dateOfBirth: string;
   points: number;
   status: SubmissionStatus;
-  createdAt: Date | null;
-  updatedAt: Date | null;
+  createdAt: string | null;
+  updatedAt: string | null;
 }
 
 export interface CreateSubmissionInput {

@@ -83,13 +83,16 @@ export function SubmissionsTable({
 
       if (datePreset !== 'all') {
         if (!item.createdAt) return false;
-        if (datePreset === 'today' && !isSameCalendarDay(item.createdAt, now)) {
+        const itemDate = new Date(item.createdAt);
+        if (Number.isNaN(itemDate.getTime())) return false;
+
+        if (datePreset === 'today' && !isSameCalendarDay(itemDate, now)) {
           return false;
         }
-        if (datePreset === 'last7days' && item.createdAt < sevenDaysAgo) {
+        if (datePreset === 'last7days' && itemDate < sevenDaysAgo) {
           return false;
         }
-        if (datePreset === 'custom' && customDateTarget && !isSameCalendarDay(item.createdAt, customDateTarget)) {
+        if (datePreset === 'custom' && customDateTarget && !isSameCalendarDay(itemDate, customDateTarget)) {
           return false;
         }
       }
@@ -115,8 +118,8 @@ export function SubmissionsTable({
     return [...filtered].sort((a, b) => {
       let comparison = 0;
       if (sortField === 'createdAt') {
-        const timeA = a.createdAt ? a.createdAt.getTime() : 0;
-        const timeB = b.createdAt ? b.createdAt.getTime() : 0;
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
         comparison = timeA - timeB;
       } else if (sortField === 'profileName') {
         comparison = a.profileName.localeCompare(b.profileName);

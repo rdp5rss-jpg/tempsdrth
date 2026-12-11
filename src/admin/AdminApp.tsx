@@ -1,13 +1,7 @@
-import { Eye, EyeOff, KeyRound, Lock, LogIn, Menu } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogIn, Menu } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { FormEvent, useEffect, useState } from 'react';
-import {
-  AdminAuthMode,
-  AdminUserSession,
-  CreateSubmissionInput,
-  DemoSubmissionRecord,
-  SubmissionStatus,
-} from '../types/admin';
+import { CreateSubmissionInput, DemoSubmissionRecord, SubmissionStatus } from '../types/admin';
 import { AccountSecurityPanel } from './components/AccountSecurityPanel';
 import { AddSubmissionModal } from './components/AddSubmissionModal';
 import { AdminErrorBoundary } from './components/AdminErrorBoundary';
@@ -17,26 +11,24 @@ import { StatsCards } from './components/StatsCards';
 import { SubmissionDetailsModal } from './components/SubmissionDetailsModal';
 import { SubmissionsTable } from './components/SubmissionsTable';
 import {
-  claimAdminAccount,
+  clearAdminSession,
   createDemoSubmission,
   deleteDemoSubmission,
-  fetchAdminAuthStatus,
   fetchSubmissions,
-  loginAdminAccount,
+  getAdminSession,
   seedSampleDemoSubmissions,
+  setAdminSession,
   updateSubmissionStatus,
-} from './services/adminApi';
+} from './services/adminStorage';
 
 function AdminDashboardContent() {
   const [authReady, setAuthReady] = useState(false);
-  const [authMode, setAuthMode] = useState<AdminAuthMode>('unclaimed');
-  const [session, setSession] = useState<AdminUserSession | null>(null);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
   const [authError, setAuthError] = useState('');
   const [submittingAuth, setSubmittingAuth] = useState(false);
 
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
-  const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
@@ -56,144 +48,56 @@ function AdminDashboardContent() {
   const [seeding, setSeeding] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    async function loadStatus() {
-      try {
-        const status = await fetchAdminAuthStatus();
-        if (active) {
-          setAuthMode(status.mode);
-        }
-      } catch (err) {
-        if (active) {
-          setAuthError(err instanceof Error ? err.message : 'Unable to reach admin server.');
-        }
-      } finally {
-        if (active) {
-          setAuthReady(true);
-        }
-      }
+    const activeEmail = getAdminSession();
+    if (activeEmail) {
+      setAdminEmail(activeEmail);
     }
-    void loadStatus();
-    return () => {
-      active = false;
-    };
+    setAuthReady(true);
   }, []);
 
   useEffect(() => {
-    if (!session) {
+    if (!adminEmail) {
       setSubmissions([]);
       setLoadingSubmissions(false);
       return;
     }
 
-    let active = true;
     setLoadingSubmissions(true);
     setActionError('');
+    fetchSubmissions()
+      .then((records) => setSubmissions(records))
+      .catch((err) => setActionError(err instanceof Error ? err.message : 'Unable to load submissions.'))
+      .finally(() => setLoadingSubmissions(false));
+  }, [adminEmail]);
 
-    fetchSubmissions(session.token)
-      .then((records) => {
-        if (active) {
-          setSubmissions(records);
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          setActionError(err instanceof Error ? err.message : 'Unable to load submissions.');
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoadingSubmissions(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [session?.token]);
-
-  const [refreshing, setRefreshing] = useState(false);
-
-  async function handleRefreshSubmissions() {
-    if (!session) return;
-    setRefreshing(true);
-    setActionError('');
-    try {
-      const records = await fetchSubmissions(session.token);
-      setSubmissions(records);
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to refresh submissions.');
-    } finally {
-      setRefreshing(false);
-    }
-  }
-
-  // Periodic live refresh every 6 seconds while the admin is active
-  useEffect(() => {
-    if (!session) return;
-    const interval = setInterval(() => {
-      fetchSubmissions(session.token)
-        .then((records) => setSubmissions(records))
-        .catch(() => {});
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [session?.token]);
-
-  async function handleClaimSubmit(e: FormEvent) {
+  async function handleLoginSubmit(e: FormEvent) {
     e.preventDefault();
     const email = emailInput.trim();
     if (!email || !email.includes('@')) {
       setAuthError('Please enter a valid admin email address.');
       return;
     }
-    if (passwordInput.length < 8) {
-      setAuthError('Password must be at least 8 characters.');
-      return;
-    }
-    if (passwordInput !== confirmPasswordInput) {
-      setAuthError('Password and confirmation do not match.');
+    if (!passwordInput) {
+      setAuthError('Please enter your admin password.');
       return;
     }
 
     setAuthError('');
     setSubmittingAuth(true);
     try {
-      const nextSession = await claimAdminAccount(email, passwordInput);
-      setSession(nextSession);
-      setAuthMode(nextSession.authMode);
-      setPasswordInput('');
-      setConfirmPasswordInput('');
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Unable to complete admin setup.');
-    } finally {
-      setSubmittingAuth(false);
-    }
-  }
-
-  async function handleLoginSubmit(e: FormEvent) {
-    e.preventDefault();
-    const email = emailInput.trim();
-    if (!email || !passwordInput) {
-      setAuthError('Please enter both your admin email and password.');
-      return;
-    }
-
-    setAuthError('');
-    setSubmittingAuth(true);
-    try {
-      const nextSession = await loginAdminAccount(email, passwordInput);
-      setSession(nextSession);
-      setAuthMode(nextSession.authMode);
+      setAdminSession(email);
+      setAdminEmail(email);
       setPasswordInput('');
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Invalid admin email or password.');
+      setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
     } finally {
       setSubmittingAuth(false);
     }
   }
 
   function handleSignOut() {
-    setSession(null);
+    clearAdminSession();
+    setAdminEmail(null);
     setSubmissions([]);
     setSelectedSubmission(null);
     setDeleteTarget(null);
@@ -205,11 +109,10 @@ function AdminDashboardContent() {
     record: DemoSubmissionRecord,
     nextStatus: SubmissionStatus,
   ) {
-    if (!session) return;
     setUpdatingId(record.submissionId);
     setActionError('');
     try {
-      const updated = await updateSubmissionStatus(session.token, record.submissionId, nextStatus);
+      const updated = await updateSubmissionStatus(record.submissionId, nextStatus);
       setSubmissions((prev) =>
         prev.map((item) => (item.submissionId === updated.submissionId ? updated : item)),
       );
@@ -224,11 +127,11 @@ function AdminDashboardContent() {
   }
 
   async function handleConfirmDelete() {
-    if (!session || !deleteTarget) return;
+    if (!deleteTarget) return;
     setDeleting(true);
     setActionError('');
     try {
-      await deleteDemoSubmission(session.token, deleteTarget.submissionId);
+      await deleteDemoSubmission(deleteTarget.submissionId);
       setSubmissions((prev) =>
         prev.filter((item) => item.submissionId !== deleteTarget.submissionId),
       );
@@ -244,11 +147,10 @@ function AdminDashboardContent() {
   }
 
   async function handleCreateSubmission(input: CreateSubmissionInput) {
-    if (!session) return;
     setSavingNew(true);
     setActionError('');
     try {
-      const created = await createDemoSubmission(session.token, input);
+      const created = await createDemoSubmission(input);
       setSubmissions((prev) => [created, ...prev]);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Unable to create submission.');
@@ -259,16 +161,30 @@ function AdminDashboardContent() {
   }
 
   async function handleSeedSample() {
-    if (!session) return;
     setSeeding(true);
     setActionError('');
     try {
-      const records = await seedSampleDemoSubmissions(session.token);
+      const records = await seedSampleDemoSubmissions();
       setSubmissions(records);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Unable to load sample data.');
     } finally {
       setSeeding(false);
+    }
+  }
+
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function handleRefreshSubmissions() {
+    setRefreshing(true);
+    setActionError('');
+    try {
+      const records = await fetchSubmissions();
+      setSubmissions(records);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to refresh submissions.');
+    } finally {
+      setRefreshing(false);
     }
   }
 
@@ -283,31 +199,23 @@ function AdminDashboardContent() {
     );
   }
 
-  if (!session) {
-    const isFirstRunSetup = authMode === 'unclaimed';
-
+  if (!adminEmail) {
     return (
       <div className="min-h-screen bg-[#FAF6F1] flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-[24px] border border-[#EAE0D5] bg-white p-7 sm:p-8 shadow-[0_18px_48px_-16px_rgba(77,52,30,0.14)] space-y-5">
           <div className="text-center space-y-2">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF3E8] text-[#F47920]">
-              {isFirstRunSetup ? (
-                <KeyRound className="h-6 w-6" aria-hidden="true" />
-              ) : (
-                <Lock className="h-6 w-6" aria-hidden="true" />
-              )}
+              <Lock className="h-6 w-6" aria-hidden="true" />
             </div>
 
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#A8550C]">
               Laxmi Sunrise Demo
             </p>
             <h1 className="font-serif-brand text-2xl font-medium text-[#26211D]">
-              {isFirstRunSetup ? 'Set Up Admin Access' : 'Admin Console Sign In'}
+              Admin Console Sign In
             </h1>
             <p className="text-sm text-[#695F56] leading-relaxed">
-              {isFirstRunSetup
-                ? 'Choose your administrator email and password to initialize the admin panel.'
-                : 'Sign in with your administrator email and password to manage demo submissions.'}
+              Sign in with your admin email and password to view records saved on this device.
             </p>
           </div>
 
@@ -317,11 +225,7 @@ function AdminDashboardContent() {
             </p>
           )}
 
-          <form
-            onSubmit={(e) => void (isFirstRunSetup ? handleClaimSubmit(e) : handleLoginSubmit(e))}
-            noValidate
-            className="space-y-3.5"
-          >
+          <form onSubmit={(e) => void handleLoginSubmit(e)} noValidate className="space-y-3.5">
             <div className="space-y-1">
               <label htmlFor="admin-login-email" className="block text-xs font-semibold text-[#4D341E]">
                 Admin Email
@@ -345,10 +249,10 @@ function AdminDashboardContent() {
                 <input
                   id="admin-login-password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete={isFirstRunSetup ? 'new-password' : 'current-password'}
+                  autoComplete="current-password"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  placeholder={isFirstRunSetup ? 'Create password (8+ characters)' : 'Enter password'}
+                  placeholder="Enter password"
                   className="w-full min-h-[46px] rounded-xl border border-[#DCD3C9] bg-white pl-3.5 pr-11 text-sm text-[#26211D] placeholder:text-[#9A9087] focus:border-[#F47920] focus:outline-none focus:ring-2 focus:ring-[#F47920]/20"
                 />
                 <button
@@ -362,38 +266,13 @@ function AdminDashboardContent() {
               </div>
             </div>
 
-            {isFirstRunSetup && (
-              <div className="space-y-1">
-                <label htmlFor="admin-confirm-password" className="block text-xs font-semibold text-[#4D341E]">
-                  Confirm Password
-                </label>
-                <input
-                  id="admin-confirm-password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  value={confirmPasswordInput}
-                  onChange={(e) => setConfirmPasswordInput(e.target.value)}
-                  placeholder="Re-enter password"
-                  className="w-full min-h-[46px] rounded-xl border border-[#DCD3C9] bg-white px-3.5 text-sm text-[#26211D] placeholder:text-[#9A9087] focus:border-[#F47920] focus:outline-none focus:ring-2 focus:ring-[#F47920]/20"
-                />
-              </div>
-            )}
-
             <button
               type="submit"
               disabled={submittingAuth}
               className="inline-flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#F47920] px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-[#F47920]/25 hover:bg-[#E26710] disabled:opacity-50 transition-colors cursor-pointer"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {submittingAuth
-                  ? isFirstRunSetup
-                    ? 'Saving & Entering...'
-                    : 'Signing in...'
-                  : isFirstRunSetup
-                    ? 'Save & Open Admin Panel'
-                    : 'Sign In'}
-              </span>
+              <span>{submittingAuth ? 'Signing in...' : 'Sign In'}</span>
             </button>
           </form>
 
@@ -421,7 +300,7 @@ function AdminDashboardContent() {
       <AdminSidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
-        session={session}
+        adminEmail={adminEmail}
         onSignOut={handleSignOut}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -452,7 +331,7 @@ function AdminDashboardContent() {
           </div>
 
           <span className="hidden sm:inline-block text-xs font-medium text-[#7A6E63]">
-            Non-sensitive demo records only
+            Device localStorage demo records
           </span>
         </header>
 
@@ -509,8 +388,11 @@ function AdminDashboardContent() {
 
               {activeSection === 'settings' && (
                 <AccountSecurityPanel
-                  session={session}
-                  onSessionUpdated={(updated) => setSession(updated)}
+                  adminEmail={adminEmail}
+                  onEmailUpdated={(updatedEmail) => {
+                    setAdminSession(updatedEmail);
+                    setAdminEmail(updatedEmail);
+                  }}
                 />
               )}
             </motion.div>

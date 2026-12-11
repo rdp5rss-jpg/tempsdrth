@@ -5,12 +5,14 @@ interface StatsCardsProps {
   submissions: DemoSubmissionRecord[];
 }
 
-function isSameLocalDay(a: Date | null, b: Date): boolean {
-  if (!a) return false;
+function isSameLocalDay(dateStr: string | null, target: Date): boolean {
+  if (!dateStr) return false;
+  const a = new Date(dateStr);
+  if (Number.isNaN(a.getTime())) return false;
   return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
+    a.getFullYear() === target.getFullYear() &&
+    a.getMonth() === target.getMonth() &&
+    a.getDate() === target.getDate()
   );
 }
 
