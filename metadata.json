@@ -1,0 +1,6 @@
+{
+  "name": "Laxmi Sunrise Demo",
+  "description": "Interactive fictional three-step demo experience showcasing a warm orange and cream multi-step interface with configurable text.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

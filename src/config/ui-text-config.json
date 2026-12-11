@@ -1,0 +1,115 @@
+{
+  "branding": {
+    "name": "Laxmi Sunrise Demo",
+    "badge": "DEMO EXPERIENCE",
+    "bannerTitle": "FICTIONAL INTERACTIVE DEMO",
+    "watermarkText": "DEMO",
+    "logoUrl": "https://imgbb.com/",
+    "logoAlt": "Laxmi Sunrise Demo sunrise lotus mark",
+    "logoHeightPx": 40,
+    "showBrandName": true
+  },
+  "steps": {
+    "account": "Demo Profile",
+    "details": "Sample Details",
+    "verification": "Mock Verification"
+  },
+  "stepCounter": {
+    "prefix": "STEP",
+    "connector": "OF"
+  },
+  "stepContent": {
+    "account": {
+      "heading": "Account Access",
+      "description": "Enter fictional sample profile details below to explore step one of this interactive demo."
+    },
+    "details": {
+      "heading": "Personal Details",
+      "description": "Provide a sample profile name, demo birth date, and fictional demo points."
+    },
+    "verification": {
+      "heading": "Mock Verification",
+      "description": "Enter any 6-digit sample verification code. No real SMS or external service is used."
+    },
+    "completed": {
+      "kicker": "DEMO COMPLETE",
+      "heading": "Successful",
+      "description": "Your demo submission was completed successfully.",
+      "localNotice": "Fictional demo only. Entered sample text stays in your browser and is never transmitted.",
+      "resetButton": "Start Demo Again"
+    }
+  },
+  "fieldLabels": {
+    "demoProfile": "Demo Profile",
+    "contact": "Demo Contact",
+    "accessCode": "Demo Access Code",
+    "profileName": "Demo Profile Name",
+    "dateOfBirth": "Date of Birth",
+    "points": "Demo Points",
+    "verificationCode": "Demo Verification Code"
+  },
+  "fields": {
+    "demoProfile": "Enter demo profile",
+    "profileName": "Enter demo profile name",
+    "contact": "Enter demo contact",
+    "accessCode": "Enter demo access code",
+    "dateOfBirth": "Select demo date",
+    "points": "Enter sample points",
+    "verificationCode": "Enter sample verification code"
+  },
+  "buttons": {
+    "continue": "Continue",
+    "back": "Back",
+    "submit": "Complete Demo"
+  },
+  "validation": {
+    "demoProfileRequired": "Please enter a demo profile name or identifier.",
+    "contactRequired": "Please enter a fictional demo contact.",
+    "contactInvalid": "Demo contact must be at least 5 characters.",
+    "accessCodeRequired": "Please enter a demo access code.",
+    "accessCodeShort": "Demo access code must be at least 4 characters.",
+    "profileNameRequired": "Please enter a demo profile name.",
+    "dateOfBirthRequired": "Please select a demo date of birth.",
+    "pointsRequired": "Please enter sample demo points.",
+    "pointsInvalid": "Demo points must be a valid non-negative number.",
+    "verificationCodeRequired": "Please enter a 6-digit sample verification code.",
+    "verificationCodeInvalid": "Verification code must be exactly 6 digits."
+  },
+  "datePicker": {
+    "monthLabel": "Month",
+    "dayLabel": "Day",
+    "yearLabel": "Year",
+    "clearButton": "Clear",
+    "applyButton": "Set Date",
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ]
+  },
+  "sidebar": {
+    "eyebrow": "Interactive UI Preview",
+    "heading": "Warm Cream & Orange Multi-Step Flow",
+    "description": "Explore a complete three-step fictional onboarding flow designed with mobile-first ergonomics, smooth transitions, and centralized JSON copy.",
+    "highlightsTitle": "Interactive Highlights",
+    "highlights": [
+      "Three-step navigation with Back and Continue controls",
+      "Client-side validation and interactive demo date picker",
+      "100% configurable copy in src/config/ui-text-config.json"
+    ],
+    "safetyTitle": "Fictional Demo Notice",
+    "safetyBody": "This is strictly an illustrative UI demo. Do not enter real bank details, passwords, government IDs, or real OTPs."
+  },
+  "footer": {
+    "disclaimer": "Laxmi Sunrise Demo · Fictional Interactive Demonstration · Mock Data Only"
+  }
+}
