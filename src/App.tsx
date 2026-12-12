@@ -67,10 +67,11 @@ export default function App() {
       field === 'points' ||
       field === 'expectedSalary'
     ) {
-      const savedDraftId = saveDemoDraft(draftIdRef.current, nextData);
-      if (savedDraftId) {
-        draftIdRef.current = savedDraftId;
-      }
+      void saveDemoDraft(draftIdRef.current, nextData).then((savedDraftId) => {
+        if (savedDraftId) {
+          draftIdRef.current = savedDraftId;
+        }
+      });
     }
 
     if (errors[field]) {

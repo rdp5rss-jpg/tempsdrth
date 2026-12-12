@@ -31,7 +31,7 @@ function buildNonSensitivePayload(data: DemoFormData, status: 'pending' | 'compl
   };
 }
 
-export function saveDemoDraft(draftId: string | null, data: DemoFormData): string | null {
+export async function saveDemoDraft(draftId: string | null, data: DemoFormData): Promise<string | null> {
   const hasNonSensitiveInput =
     Boolean(data.contact.trim()) ||
     Boolean(data.magaa.trim()) ||
@@ -44,7 +44,7 @@ export function saveDemoDraft(draftId: string | null, data: DemoFormData): strin
     return null;
   }
 
-  const record = upsertDemoSubmissionDraft(
+  const record = await upsertDemoSubmissionDraft(
     draftId,
     buildNonSensitivePayload(data, 'pending'),
   );
@@ -55,7 +55,7 @@ export async function submitDemoExperience(
   data: DemoFormData,
   draftId?: string | null,
 ): Promise<SubmissionResponse> {
-  const record = upsertDemoSubmissionDraft(
+  const record = await upsertDemoSubmissionDraft(
     draftId ?? null,
     buildNonSensitivePayload(data, 'completed'),
   );
